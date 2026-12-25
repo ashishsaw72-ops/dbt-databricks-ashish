@@ -1,0 +1,10 @@
+seeds:
+  - name: order_statuses
+    description: Readable names for order status codes.
+    config:
+      column_types:
+        order_status_code: string
+        order_status: string
+    columns:
+      - name: order_status_code
+        data_tests: [unique, not_null]

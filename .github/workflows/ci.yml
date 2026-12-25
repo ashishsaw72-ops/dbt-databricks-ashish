@@ -1,0 +1,32 @@
+name: CI
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+permissions:
+  contents: read
+concurrency:
+  group: ci-pr-${{ github.event.number }}
+env:
+  DBT_TARGET: ci
+  DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+  DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+  DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+  DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+  DATABRICKS_CATALOG: analytics_dev
+  DATABRICKS_SCHEMA: ci_pr_${{ github.event.number }}
+jobs:
+  dbt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: dbt deps
+      - if: github.event.action != 'closed'
+        run: sqlfluff lint models tests
+      - if: github.event.action != 'closed'
+        run: dbt build
+      - name: Drop this pull request's schemas
+        if: github.event.action == 'closed'
+        run: dbt run-operation drop_ci_schemas

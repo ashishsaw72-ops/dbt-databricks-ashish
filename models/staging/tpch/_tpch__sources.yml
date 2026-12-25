@@ -1,0 +1,11 @@
+sources:
+  - name: tpch
+    description: Databricks' built-in TPC-H sample data. Static, so no freshness checks are set.
+    database: samples
+    schema: tpch
+    tables:
+      - name: customer
+      - name: orders
+      - name: lineitem
+      - name: nation
+      - name: region

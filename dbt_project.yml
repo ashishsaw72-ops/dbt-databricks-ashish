@@ -1,0 +1,46 @@
+name: databricks_analytics
+version: "1.0.0"
+config-version: 2
+require-dbt-version: [">=1.12.0", "<2.0.0"]
+
+profile: databricks_analytics
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Days of already-loaded orders that incremental runs reprocess for late changes
+  incremental_lookback_days: 3
+
+models:
+  databricks_analytics:
+    +persist_docs:
+      relation: true
+      columns: true
+    staging:
+      +materialized: view
+      +schema: staging
+      +tags: ["staging"]
+    intermediate:
+      +materialized: ephemeral
+      +tags: ["intermediate"]
+    marts:
+      +materialized: table
+      +schema: marts
+      +tags: ["marts"]
+
+seeds:
+  databricks_analytics:
+    +schema: reference
+
+snapshots:
+  databricks_analytics:
+    +schema: snapshots
+
+data_tests:
+  +store_failures: false
